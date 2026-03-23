@@ -1,0 +1,46 @@
+# 创建 .gitignore
+echo "# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# 虚拟环境
+venv/
+env/
+.venv/
+
+# 配置文件（不要上传密钥）
+.env
+config.py
+
+# 用户上传的文件
+uploads/
+vector_dbs/
+
+# 日志
+logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# 数据库文件
+*.db
+*.sqlite3
+
+# 本地记忆文件
+memory_*.json
+knowledge_bases.json
+
+# 临时文件
+temp/
+*.tmp" > .gitignore

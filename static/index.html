@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能企业知识库助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #333;
+            border-left: 4px solid #667eea;
+            padding-left: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .kb-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .kb-item {
+            background: #f5f5f5;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .kb-item:hover {
+            background: #e8e8e8;
+        }
+
+        .kb-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .kb-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .kb-info {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .chat-area {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 16px;
+            background: #fafafa;
+            margin-bottom: 16px;
+        }
+
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.user .bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .message.assistant .bubble {
+            background: white;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+
+        .bubble {
+            max-width: 80%;
+            padding: 10px 16px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            line-height: 1.5;
+        }
+
+        .typing {
+            color: #999;
+            font-style: italic;
+            padding: 10px;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 24px;
+            font-size: 14px;
+        }
+
+        .status {
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 13px;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.info {
+            background: #e3f2fd;
+            color: #0c5460;
+        }
+
+        .file-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .current-kb {
+            background: #f0f0f0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 智能企业知识库助手</h1>
+            <p>上传文档 | 智能问答 | 多轮对话 | 流式输出</p>
+        </div>
+
+        <div class="main-grid">
+            <!-- 左侧：知识库管理 -->
+            <div>
+                <div class="card">
+                    <h2>📚 创建知识库</h2>
+                    <div class="form-group">
+                        <label>知识库名称</label>
+                        <input type="text" id="kbName" placeholder="例如：产品手册">
+                    </div>
+                    <div class="form-group">
+                        <label>描述（可选）</label>
+                        <input type="text" id="kbDesc" placeholder="知识库描述">
+                    </div>
+                    <button onclick="createKB()">➕ 创建知识库</button>
+                </div>
+
+                <div class="card">
+                    <h2>📁 我的知识库</h2>
+                    <div id="kbList" class="kb-list">
+                        <div style="color: #999; text-align: center; padding: 20px;">暂无知识库，请先创建</div>
+                    </div>
+                    <div id="currentKBInfo" class="current-kb" style="margin-top: 12px;">
+                        📌 当前选中：<strong id="currentKBName">未选中</strong>
+                    </div>
+                </div>
+
+                <div class="card" id="uploadCard" style="display: none;">
+                    <h2>📤 上传文档</h2>
+                    <div class="form-group">
+                        <label>选择文件（.txt, .md, .pdf）</label>
+                        <input type="file" id="fileInput" accept=".txt,.md,.pdf">
+                    </div>
+                    <button onclick="uploadFile()">⬆️ 上传</button>
+                    <div id="uploadResult" class="file-info"></div>
+                </div>
+            </div>
+
+            <!-- 右侧：聊天区域 -->
+            <div class="card">
+                <h2>💬 智能问答</h2>
+
+                <div id="chatArea" class="chat-area">
+                    <div class="typing">👋 你好！我是知识库助手。<br><br>📌 使用步骤：<br>1. 创建知识库<br>2. 点击知识库选中它<br>3. 上传文档<br>4.
+                        输入问题开始聊天</div>
+                </div>
+
+                <div class="chat-input-area">
+                    <input type="text" id="questionInput" placeholder="输入你的问题..." onkeypress="handleKeyPress(event)">
+                    <button onclick="sendQuestion()" id="sendBtn">发送</button>
+                </div>
+                <div id="statusMsg" class="status info" style="margin-top: 12px;">
+                    💡 提示：请先创建或选择一个知识库
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 当前选中的知识库
+        let currentKBId = null;
+        let currentKBName = null;
+
+        const API_BASE = 'http://localhost:8000';
+
+        function showStatus(msg, type = 'info') {
+            const div = document.getElementById('statusMsg');
+            div.textContent = msg;
+            div.className = `status ${type}`;
+            setTimeout(() => {
+                if (div.textContent === msg) {
+                    div.className = 'status info';
+                    div.textContent = '💡 提示：请先创建或选择一个知识库';
+                }
+            }, 3000);
+        }
+
+        // 创建知识库
+        async function createKB() {
+            const name = document.getElementById('kbName').value.trim();
+            const desc = document.getElementById('kbDesc').value.trim();
+
+            if (!name) {
+                showStatus('请输入知识库名称', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/kb/create`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, description: desc })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showStatus(`✅ 知识库 "${name}" 创建成功！`, 'success');
+                    document.getElementById('kbName').value = '';
+                    document.getElementById('kbDesc').value = '';
+                    loadKBList();
+                } else {
+                    showStatus(`创建失败: ${data.detail}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`网络错误: ${error.message}`, 'error');
+            }
+        }
+
+        // 加载知识库列表
+        async function loadKBList() {
+            try {
+                const response = await fetch(`${API_BASE}/kb/list`);
+                const data = await response.json();
+
+                const kbListDiv = document.getElementById('kbList');
+
+                if (data.knowledge_bases && data.knowledge_bases.length > 0) {
+                    kbListDiv.innerHTML = data.knowledge_bases.map(kb => `
+                        <div class="kb-item ${currentKBId === kb.kb_id ? 'active' : ''}" 
+                             onclick="selectKB('${kb.kb_id}', '${kb.name}')">
+                            <div class="kb-name">📚 ${escapeHtml(kb.name)}</div>
+                            <div class="kb-info">📄 ${kb.documents_count || 0} 个文档</div>
+                        </div>
+                    `).join('');
+                } else {
+                    kbListDiv.innerHTML = '<div style="color: #999; text-align: center; padding: 20px;">暂无知识库，请先创建</div>';
+                }
+            } catch (error) {
+                console.error('加载知识库列表失败:', error);
+            }
+        }
+
+        // 选择知识库
+        function selectKB(kbId, kbName) {
+            currentKBId = kbId;
+            currentKBName = kbName;
+            document.getElementById('currentKBName').textContent = kbName;
+            document.getElementById('uploadCard').style.display = 'block';
+            loadKBList();
+            showStatus(`已切换到知识库: ${kbName}`, 'success');
+
+            // 清空聊天区域
+            document.getElementById('chatArea').innerHTML = `
+                <div class="typing">📚 当前知识库：${escapeHtml(kbName)}<br><br>👋 可以上传文档然后提问了！</div>
+            `;
+        }
+
+        // 上传文件
+        async function uploadFile() {
+            if (!currentKBId) {
+                showStatus('请先选择知识库', 'error');
+                return;
+            }
+
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showStatus('请选择文件', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const resultDiv = document.getElementById('uploadResult');
+            resultDiv.innerHTML = '⏳ 上传中，正在处理...';
+            resultDiv.style.color = '#0c5460';
+
+            try {
+                const response = await fetch(`${API_BASE}/kb/${currentKBId}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultDiv.innerHTML = `✅ 上传成功！共 ${data.chunks} 个文档块`;
+                    resultDiv.style.color = '#155724';
+                    fileInput.value = '';
+                    loadKBList();
+                    showStatus(`文档 "${data.filename}" 上传成功！`, 'success');
+                } else {
+                    resultDiv.innerHTML = `❌ 上传失败: ${data.detail}`;
+                    resultDiv.style.color = '#721c24';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ 网络错误: ${error.message}`;
+                resultDiv.style.color = '#721c24';
+            }
+        }
+
+        // 发送问题
+        async function sendQuestion() {
+            if (!currentKBId) {
+                showStatus('请先选择知识库', 'error');
+                return;
+            }
+
+            const input = document.getElementById('questionInput');
+            const question = input.value.trim();
+
+            if (!question) return;
+
+            input.value = '';
+
+            const chatArea = document.getElementById('chatArea');
+
+            // 添加用户消息
+            const userMsgDiv = document.createElement('div');
+            userMsgDiv.className = 'message user';
+            userMsgDiv.innerHTML = `<div class="bubble">${escapeHtml(question)}</div>`;
+            chatArea.appendChild(userMsgDiv);
+
+            // 添加助手占位
+            const assistantMsgDiv = document.createElement('div');
+            assistantMsgDiv.className = 'message assistant';
+            assistantMsgDiv.innerHTML = `<div class="bubble"><span style="color:#999;">🤔 思考中...</span></div>`;
+            chatArea.appendChild(assistantMsgDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${API_BASE}/chat/stream`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: 'user_' + Date.now(),
+                        kb_id: currentKBId,
+                        message: question
+                    })
+                });
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+
+                let fullAnswer = '';
+                const bubbleDiv = assistantMsgDiv.querySelector('.bubble');
+                bubbleDiv.innerHTML = '';
+                const TYPING_SPEED = 30; 
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    const chunk = decoder.decode(value);
+
+
+                    for (let i = 0; i < chunk.length; i++) {
+                        fullAnswer += chunk[i];
+                        bubbleDiv.innerHTML = escapeHtml(fullAnswer).replace(/\n/g, '<br>');
+                        chatArea.scrollTop = chatArea.scrollHeight;
+
+                        // 添加延迟，模拟打字效果
+                        await new Promise(resolve => setTimeout(resolve, TYPING_SPEED));
+                    }
+                }
+
+                if (!fullAnswer) {
+                    bubbleDiv.innerHTML = '抱歉，没有获取到回答';
+                }
+            } catch (error) {
+                const bubbleDiv = assistantMsgDiv.querySelector('.bubble');
+                bubbleDiv.innerHTML = `❌ 错误: ${error.message}`;
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendQuestion();
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 每3秒刷新知识库列表
+        // setInterval(loadKBList, 3000);
+
+        // 初始加载
+        loadKBList();
+    </script>
+</body>
+
+</html>
